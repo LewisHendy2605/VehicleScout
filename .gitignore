@@ -1,0 +1,53 @@
+
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Build output
+/bin/
+/build/
+/dist/
+
+# Go
+/vendor/
+go.work
+go.work.sum
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+/logs/
+*.log
+*.log.*
+
+# Templ generated files
+# Keep generated Go files committed unless you specifically
+# want to generate them during deployment.
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Coverage
+coverage.out
+coverage.html
+
+# Temporary files
+tmp/
+temp/
+*.tmp
