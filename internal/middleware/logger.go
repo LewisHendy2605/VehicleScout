@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"log/slog"
+	"net"
 	"net/http"
 	"time"
 
@@ -15,6 +16,8 @@ func Logger(logger *slog.Logger) func(http.Handler) http.Handler {
 
 			ww := chimiddleware.NewWrapResponseWriter(w, r.ProtoMajor)
 
+			requestID := chimiddleware.GetReqID(r.Context())
+
 			defer func() {
 				duration := time.Since(start)
 
@@ -25,10 +28,21 @@ func Logger(logger *slog.Logger) func(http.Handler) http.Handler {
 					slog.Int("bytes", ww.BytesWritten()),
 					slog.Duration("duration", duration),
 					slog.String("remote_addr", r.RemoteAddr),
+					slog.String("request_id", requestID),
+					slog.String("client_ip", ClientIP(r)),
 				)
 			}()
 
 			next.ServeHTTP(ww, r)
 		})
 	}
+}
+
+func ClientIP(r *http.Request) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+
+	return host
 }

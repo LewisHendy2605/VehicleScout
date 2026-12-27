@@ -1,0 +1,19 @@
+:root {
+    --tblr-font-sans-serif: "Space Grotesk", sans-serif;
+}
+
+.registration-input {
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.registration-input::placeholder {
+    font-weight: 500;
+    letter-spacing: 2px;
+    opacity: 0.45;
+}
+
+.registration-input:focus {
+    text-transform: uppercase;
+}

@@ -1,0 +1,123 @@
+package ui
+
+import (
+	"fmt"
+	"github.com/LewisHendy2605/VehicleScout/internal/dvla"
+)
+
+templ LookupPage(vehicle *dvla.Vehicle) {
+	@Page(vehicle.RegistrationNumber) {
+		<div class="d-flex align-items-center justify-content-between mb-4">
+			<div>
+				<h1 class="h2 mb-1">Vehicle details</h1>
+				<p class="text-secondary mb-0">DVLA vehicle enquiry results</p>
+			</div>
+			<span class="badge bg-success-lt">Lookup successful</span>
+		</div>
+		<div class="card mb-3">
+			<div class="card-body">
+				<div class="text-secondary text-uppercase small mb-2">
+					Registration number
+				</div>
+				<div class="d-flex align-items-center gap-3">
+					<div class="border rounded px-3 py-2 bg-warning-lt">
+						<span class="h2 mb-0 font-monospace">
+							{ vehicle.RegistrationNumber }
+						</span>
+					</div>
+					<div>
+						<h2 class="h3 mb-0">{ vehicle.Make }</h2>
+						<div class="text-secondary">
+							{ fmt.Sprintf("%d", vehicle.YearOfManufacture) }
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="row row-cards">
+			<div class="col-12 col-md-6">
+				<div class="card h-100">
+					<div class="card-header">
+						<h3 class="card-title">Vehicle information</h3>
+					</div>
+					<div class="card-body">
+						<dl class="row mb-0">
+							<dt class="col-6 text-secondary">Make</dt>
+							<dd class="col-6">{ vehicle.Make }</dd>
+							<dt class="col-6 text-secondary">Colour</dt>
+							<dd class="col-6">{ vehicle.Colour }</dd>
+							<dt class="col-6 text-secondary">Year</dt>
+							<dd class="col-6">{ fmt.Sprintf("%d", vehicle.YearOfManufacture) }</dd>
+							<dt class="col-6 text-secondary">Fuel type</dt>
+							<dd class="col-6">{ vehicle.FuelType }</dd>
+							<dt class="col-6 text-secondary">Engine capacity</dt>
+							<dd class="col-6">{ fmt.Sprintf("%d cc", vehicle.EngineCapacity) }</dd>
+							<dt class="col-6 text-secondary">Wheel plan</dt>
+							<dd class="col-6">{ vehicle.WheelPlan }</dd>
+							<dt class="col-6 text-secondary">Type approval</dt>
+							<dd class="col-6">{ vehicle.TypeApproval }</dd>
+							<dt class="col-6 text-secondary">Revenue weight</dt>
+							<dd class="col-6">{ fmt.Sprintf("%d kg", vehicle.RevenueWeight) }</dd>
+						</dl>
+					</div>
+				</div>
+			</div>
+			<div class="col-12 col-md-6">
+				<div class="card h-100">
+					<div class="card-header">
+						<h3 class="card-title">Tax and MOT</h3>
+					</div>
+					<div class="card-body">
+						<dl class="row mb-0">
+							<dt class="col-6 text-secondary">Tax status</dt>
+							<dd class="col-6">{ vehicle.TaxStatus }</dd>
+							<dt class="col-6 text-secondary">Tax due date</dt>
+							<dd class="col-6">{ vehicle.TaxDueDate }</dd>
+							<dt class="col-6 text-secondary">MOT status</dt>
+							<dd class="col-6">{ vehicle.MotStatus }</dd>
+							<dt class="col-6 text-secondary">MOT expiry</dt>
+							<dd class="col-6">{ vehicle.MotExpiryDate }</dd>
+							<dt class="col-6 text-secondary">Export status</dt>
+							<dd class="col-6">
+								if vehicle.MarkedForExport {
+									<span class="badge bg-warning-lt">Exported</span>
+								} else {
+									<span class="badge bg-success-lt">Not exported</span>
+								}
+							</dd>
+							<dt class="col-6 text-secondary">Last V5C issued</dt>
+							<dd class="col-6">{ vehicle.DateOfLastV5CIssued }</dd>
+						</dl>
+					</div>
+				</div>
+			</div>
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header">
+						<h3 class="card-title">Emissions and registration</h3>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-6 col-md-3 mb-3">
+								<div class="text-secondary small">CO₂ emissions</div>
+								<div class="h2 mb-0">{ fmt.Sprintf("%d g/km", vehicle.Co2Emissions) }</div>
+							</div>
+							<div class="col-6 col-md-3 mb-3">
+								<div class="text-secondary small">Euro status</div>
+								<div class="h2 mb-0">{ vehicle.EuroStatus }</div>
+							</div>
+							<div class="col-6 col-md-3 mb-3">
+								<div class="text-secondary small">First registration</div>
+								<div class="h2 mb-0">{ vehicle.MonthOfFirstRegistration }</div>
+							</div>
+							<div class="col-6 col-md-3 mb-3">
+								<div class="text-secondary small">DVLA registration</div>
+								<div class="h2 mb-0">{ vehicle.MonthOfFirstDvlaRegistration }</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}
