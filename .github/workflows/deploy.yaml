@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: vehicle-scout-deploy
+  cancel-in-progress: true
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -43,7 +47,34 @@ jobs:
             9a6543af-74be-43ab-8b15-b52e00ccf6d2 > VPS_USER
             2ee7b81b-dd03-48af-9cb9-b52e00cd2ce5 > VPS_SSH_KEY
 
-      - name: Verify deployment configuration
+      - name: Configure SSH
         run: |
-          echo "Build successful."
-          echo "Bitwarden secrets retrieved successfully."
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+        env:
+          VPS_HOST: ${{ env.VPS_HOST }}
+          VPS_SSH_KEY: ${{ env.VPS_SSH_KEY }}
+
+      - name: Upload executable
+        run: |
+          scp vehicle-scout \
+            "$VPS_USER@$VPS_HOST:/opt/vehicle-scout/vehicle-scout.new"
+        env:
+          VPS_HOST: ${{ env.VPS_HOST }}
+          VPS_USER: ${{ env.VPS_USER }}
+
+      - name: Restart application
+        run: |
+          ssh "$VPS_USER@$VPS_HOST" \
+            "mv /opt/vehicle-scout/vehicle-scout.new /opt/vehicle-scout/vehicle-scout &&
+             sudo /usr/bin/systemctl restart vehicle-scout &&
+             sudo /usr/bin/systemctl is-active vehicle-scout"
+        env:
+          VPS_HOST: ${{ env.VPS_HOST }}
+          VPS_USER: ${{ env.VPS_USER }}
