@@ -46,6 +46,7 @@ jobs:
             58bb1e00-fc2d-4092-8eba-b52e00ccbf61 > VPS_HOST
             9a6543af-74be-43ab-8b15-b52e00ccf6d2 > VPS_USER
             2ee7b81b-dd03-48af-9cb9-b52e00cd2ce5 > VPS_SSH_KEY
+            70f759c7-15b0-4705-bb7c-b52e01093902 > VEHICLE_SCOUT_ENV
 
       - name: Configure SSH
         run: |
@@ -60,6 +61,16 @@ jobs:
         env:
           VPS_HOST: ${{ env.VPS_HOST }}
           VPS_SSH_KEY: ${{ env.VPS_SSH_KEY }}
+
+      - name: Deploy environment configuration
+        run: |
+          printf '%s' "$VEHICLE_SCOUT_ENV" | \
+            ssh "$VPS_USER@$VPS_HOST" \
+            'umask 077 && cat > /opt/vehicle-scout/.env'
+        env:
+          VPS_HOST: ${{ env.VPS_HOST }}
+          VPS_USER: ${{ env.VPS_USER }}
+          VEHICLE_SCOUT_ENV: ${{ env.VEHICLE_SCOUT_ENV }}
 
       - name: Upload executable
         run: |
