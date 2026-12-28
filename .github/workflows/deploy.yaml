@@ -1,0 +1,49 @@
+
+name: Deploy Vehicle Scout
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Build Linux executable
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+            go build -trimpath -ldflags="-s -w" \
+            -o vehicle-scout ./cmd/vehicle_scout
+
+      - name: Retrieve deployment secrets
+        uses: bitwarden/sm-action@v3
+        with:
+          access_token: ${{ secrets.BW_ACCESS_TOKEN }}
+          cloud_region: eu
+          secrets: |
+            58bb1e00-fc2d-4092-8eba-b52e00ccbf61 > VPS_HOST
+            9a6543af-74be-43ab-8b15-b52e00ccf6d2 > VPS_USER
+            2ee7b81b-dd03-48af-9cb9-b52e00cd2ce5 > VPS_SSH_KEY
+
+      - name: Verify deployment configuration
+        run: |
+          echo "Build successful."
+          echo "Bitwarden secrets retrieved successfully."
