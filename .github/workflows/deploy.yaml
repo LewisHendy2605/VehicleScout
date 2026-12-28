@@ -34,7 +34,7 @@ jobs:
             -o vehicle-scout ./cmd/vehicle_scout
 
       - name: Retrieve deployment secrets
-        uses: bitwarden/sm-action@v3
+        uses: bitwarden/sm-action@v3.0.1
         with:
           access_token: ${{ secrets.BW_ACCESS_TOKEN }}
           cloud_region: eu
