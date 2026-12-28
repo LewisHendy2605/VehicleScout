@@ -3,12 +3,12 @@ package app
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -16,6 +16,7 @@ import (
 	"github.com/LewisHendy2605/VehicleScout/internal/logger"
 	"github.com/LewisHendy2605/VehicleScout/internal/middleware"
 	"github.com/LewisHendy2605/VehicleScout/internal/routes"
+	"github.com/LewisHendy2605/VehicleScout/public"
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/joho/godotenv"
@@ -85,11 +86,11 @@ func NewApp() error {
 	r.Mount("/lookup", routes.LookupRoutes())
 
 	// File Server
-	// Create a route along /files that will serve contents from
-	// the ./data/ folder.
-	workDir, _ := os.Getwd()
-	filesDir := http.Dir(filepath.Join(workDir, "public"))
-	FileServer(r, "/public", filesDir)
+	publicFS, err := fs.Sub(public.Files, ".")
+	if err != nil {
+		return fmt.Errorf("creating public filesystem: %w", err)
+	}
+	FileServer(r, "/public", http.FS(publicFS))
 
 	// Start server
 	address := net.JoinHostPort(host, port)
